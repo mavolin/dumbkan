@@ -19,10 +19,7 @@
     lsp.enable = false;
   };
 
-  packages = with pkgs; [
-    goreleaser
-    staticx
-  ];
+  packages = with pkgs; [ goreleaser ];
 
   languages.nix.enable = true;
   profiles.ci.module.languages.nix.enable = false;
