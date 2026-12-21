@@ -1,36 +1,29 @@
 name: Setup
-description: Shared setup for all jobs
-
-inputs:
-  devenv-profile:
-    description: The devenv profile to use
-    required: false
-    default: ci
+description: Install Nix and enter the repository's direnv
 
 runs:
   using: composite
   steps:
     - name: Install Nix
-      uses: cachix/install-nix-action@v31
-    - name: Add devenv binary cache
-      uses: cachix/cachix-action@v16
+      uses: DeterminateSystems/nix-installer-action@main
+    - name: Restore and Save Nix Store
+      uses: nix-community/cache-nix-action@v7
       with:
-        name: devenv
-    - name: Install devenv and direnv
+        primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}-${{ hashFiles('flake.nix') }}
+        restore-prefixes-first-match: nix-${{ runner.os }}-${{ hashFiles('flake.lock') }}-
+        purge: true
+        purge-prefixes: nix-${{ runner.os }}-
+        # created more than this number of seconds ago
+        purge-created: 0
+        # or, last accessed more than this number of seconds ago
+        # relative to the start of the `Post Restore and save Nix store` phase
+        purge-last-accessed: 0
+        purge-primary-key: never
+    - name: Install direnv
       shell: bash
-      run: nix profile add nixpkgs#devenv nixpkgs#direnv
-    - name: Setup direnv
+      run: nix profile add nixpkgs#direnv
+    - name: Load direnv
       shell: bash
-      env:
-        DEVENV_PROFILE: ${{ inputs.devenv-profile }}
       run: |
-        {
-          echo '#!/usr/bin/env bash'
-          echo 'eval "$(devenv direnvrc)"'
-          printf 'use devenv --profile %q\n' "$DEVENV_PROFILE"
-        } > .envrc
-
-        echo '.envrc' >> .git/info/exclude
-
-        direnv allow
+        direnv allow .
         direnv export gha > "$GITHUB_ENV"

@@ -7,6 +7,8 @@ builds:
     targets:
       - linux-x64-musl
       - linux-arm64-musl
+    hooks:
+      pre: bun install
 
 
 dockers_v2:
