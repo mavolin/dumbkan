@@ -1,15 +1,8 @@
-FROM node:18-alpine
+FROM alpine
+ARG TARGETPLATFORM
 
-WORKDIR /app
+RUN apk add --no-cache libstdc++
 
-COPY package*.json ./
+COPY $TARGETPLATFORM/dumbkan /dumbkan
 
-RUN npm install --production
-
-COPY . .
-
-ENV PORT=3000
-
-EXPOSE 3000
-
-CMD ["node", "server.js"] 
+ENTRYPOINT ["/dumbkan"]

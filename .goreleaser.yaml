@@ -1,0 +1,25 @@
+version: 2
+
+builds:
+  - id: dumbkan
+    builder: bun
+    flags: [ "--compile", "--minify", "--trim" ]
+    targets:
+      - linux-x64-musl
+      - linux-arm64-musl
+
+
+dockers_v2:
+  - ids: [ dumbkan ]
+    images: [ "ghcr.io/mavolin/{{ .ProjectName }}" ]
+    tags:
+      - "{{ .Major }}"
+      - "{{ .Major }}.{{ .Minor }}"
+      - "{{ .Major }}.{{ .Minor }}.{{ .Patch }}"
+      - "latest"
+    labels:
+      org.opencontainers.image.source: "{{ .GitURL }}"
+      org.opencontainers.image.created: "{{ .Date }}"
+      org.opencontainers.image.title: "{{ .ProjectName }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.version: "{{ .Version }}"

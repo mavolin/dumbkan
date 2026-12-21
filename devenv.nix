@@ -14,9 +14,15 @@
     enable = true;
     bun.enable = true;
   };
-  profiles.ci.module.languages.go = {
+  profiles.ci.module.languages.javascript = {
+    nodejs.enable = false;
     lsp.enable = false;
   };
+
+  packages = with pkgs; [
+    goreleaser
+    staticx
+  ];
 
   languages.nix.enable = true;
   profiles.ci.module.languages.nix.enable = false;
